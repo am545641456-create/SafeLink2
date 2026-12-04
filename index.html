@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SafeLink - أداة لفحص الروابط وكشف مؤشرات التصيد الاحتيالي">
+    <title>SafeLink | فحص الروابط المشبوهة</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="container">
+        <header class="main-header">
+            <nav class="top-bar">
+                <div class="brand">
+                    <div class="brand-icon" aria-hidden="true">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3L20 6V11C20 16.2 16.6 19.9 12 21C7.4 19.9 4 16.2 4 11V6L12 3Z" stroke="#38bdf8" stroke-width="1.6"/>
+                            <path d="M9 12L11 14L15 9.5" stroke="#4ade80" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="brand-name">SafeLink</p>
+                        <p class="brand-sub">فحص الروابط بذكاء ووضوح</p>
+                    </div>
+                </div>
+                <div class="top-bar-actions">
+                    <span class="header-badge">حماية من روابط التصيد</span>
+                    <a class="btn-nav" href="#scanner">جرّب الفحص</a>
+                </div>
+            </nav>
+
+            <div class="hero">
+                <p class="eyebrow">تحقق قبل أن تضغط</p>
+                <h1>اكتشف الروابط المشبوهة قبل أن تفتحها</h1>
+                <p class="header-desc">
+                    SafeLink أداة تساعدك على فحص الروابط بسرعة، وتعرض لك مستوى الخطورة مع شرح واضح للأسباب
+                    حتى تتخذ قراراً أكثر أماناً.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn-primary-link" href="#scanner">ابدأ الفحص الآن</a>
+                    <a class="btn-secondary-link" href="#how-it-works">كيف يعمل النظام</a>
+                </div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <span class="stat-num" id="statRules">14</span>
+                    <span class="stat-label">قاعدة فحص</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-num">3</span>
+                    <span class="stat-label">مستويات تقييم</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-num" id="statChecks">0</span>
+                    <span class="stat-label">عملية فحص</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-num" id="statAlerts">0</span>
+                    <span class="stat-label">تنبيهات مكتشفة</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="page-main">
+
+            <!-- Scanner -->
+            <section class="card scanner-card" id="scanner">
+                <div class="card-head">
+                    <span class="card-num">01</span>
+                    <div>
+                        <h2>افحص الرابط</h2>
+                        <p class="card-sub">أدخل الرابط وسيتم تحليله وعرض التقرير بشكل فوري</p>
+                    </div>
+                </div>
+
+                <div class="scanner-layout">
+                    <div class="scanner-main">
+                        <label class="input-label" for="urlInput">الرابط المراد فحصه</label>
+                        <div class="input-row">
+                            <input type="text" id="urlInput" placeholder="مثال: https://www.example.com" autocomplete="off" spellcheck="false">
+                            <button id="clearBtn" type="button" class="btn-secondary" title="مسح">مسح</button>
+                            <button id="scanBtn" type="button" class="btn-primary">فحص الرابط</button>
+                        </div>
+
+                        <div class="examples">
+                            <span class="examples-label">تجربة سريعة:</span>
+                            <button type="button" class="example-btn" data-url="https://www.google.com">رابط طبيعي</button>
+                            <button type="button" class="example-btn" data-url="https://login.paypal.com.account-verify-secure.xyz/signin">رابط مقلّد</button>
+                            <button type="button" class="example-btn" data-url="http://free-gift-win-claim.xyz/prize?user=test">رابط مشبوه</button>
+                            <button type="button" class="example-btn" data-url="http://192.168.1.10/login">IP مباشر</button>
+                        </div>
+
+                        <div id="resultBox" class="result-box" aria-live="polite">
+                            <div class="result-top">
+                                <div class="result-header">
+                                    <div id="resultIcon" class="result-icon">?</div>
+                                    <div class="result-head-text">
+                                        <p id="resStatus" class="result-status">لم يتم الفحص بعد</p>
+                                        <p id="resDesc" class="result-desc">أدخل رابط واضغط على زر الفحص لعرض النتيجة.</p>
+                                    </div>
+                                </div>
+                                <div class="result-actions">
+                                    <button id="copyReportBtn" type="button" class="btn-ghost" disabled>نسخ التقرير</button>
+                                </div>
+                            </div>
+
+                            <div class="risk-meter-wrap">
+                                <div class="risk-meter-labels">
+                                    <span>مستوى الخطورة</span>
+                                    <span id="scoreText" class="score-text">0 / 100</span>
+                                </div>
+                                <div class="risk-meter">
+                                    <div id="riskBar" class="risk-bar" style="width: 0%;"></div>
+                                </div>
+                                <div class="risk-scale">
+                                    <span>منخفض</span>
+                                    <span>متوسط</span>
+                                    <span>مرتفع</span>
+                                </div>
+                            </div>
+
+                            <div class="result-meta">
+                                <div class="meta-pill">
+                                    <span class="pill-label">التصنيف</span>
+                                    <span id="riskLevel" class="pill-value">-</span>
+                                </div>
+                                <div class="meta-pill">
+                                    <span class="pill-label">البروتوكول</span>
+                                    <span id="protocolVal" class="pill-value">-</span>
+                                </div>
+                                <div class="meta-pill">
+                                    <span class="pill-label">اسم النطاق</span>
+                                    <span id="hostVal" class="pill-value ltr">-</span>
+                                </div>
+                                <div class="meta-pill">
+                                    <span class="pill-label">المؤشرات المكتشفة</span>
+                                    <span id="flagsVal" class="pill-value">-</span>
+                                </div>
+                            </div>
+
+                            <div class="reasons-wrap">
+                                <p class="reasons-title">تفاصيل التحليل</p>
+                                <ul id="reasonsList" class="reasons-list">
+                                    <li class="muted">لا توجد تفاصيل حالياً.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <aside class="scanner-side">
+                        <div class="side-panel">
+                            <h3 class="side-title">تفاصيل الرابط</h3>
+                            <div class="url-details">
+                                <div class="detail-row">
+                                    <span class="detail-key">الرابط المدخل</span>
+                                    <span id="dInput" class="detail-val ltr">-</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-key">الرابط بعد المعالجة</span>
+                                    <span id="dNormalized" class="detail-val ltr">-</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-key">النطاق (Host)</span>
+                                    <span id="dHost" class="detail-val ltr">-</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-key">المسار (Path)</span>
+                                    <span id="dPath" class="detail-val ltr">-</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-key">المنفذ</span>
+                                    <span id="dPort" class="detail-val ltr">-</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-key">طول الرابط</span>
+                                    <span id="dLength" class="detail-val">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="side-panel tip-panel">
+                            <h3 class="side-title">ملاحظة</h3>
+                            <p class="tip-text">
+                                SafeLink يقدم تقييماً مبدئياً بناءً على قواعد فحص للرابط.
+                                يوصى دائماً بالتأكد من مصدر الرابط قبل إدخال أي بيانات حساسة.
+                            </p>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- Features -->
+            <section class="card" id="features">
+                <div class="card-head">
+                    <span class="card-num">02</span>
+                    <div>
+                        <h2>ماذا يقدم SafeLink؟</h2>
+                        <p class="card-sub">واجهة بسيطة ونتيجة واضحة تساعد المستخدم على اتخاذ القرار</p>
+                    </div>
+                </div>
+
+                <div class="features-grid">
+                    <div class="feature">
+                        <div class="feature-icon-wrap">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="#38bdf8" stroke-width="1.6"/><path d="M16.2 16.2L20 20" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        </div>
+                        <h3>تحليل سريع للرابط</h3>
+                        <p>يفحص الرابط خلال لحظات ويستخرج أهم مكوناته ليعرضها بشكل مفهوم.</p>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon-wrap">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <h3>درجة خطورة واضحة</h3>
+                        <p>يعرض درجة من 100 مع تصنيف مباشر (منخفض / متوسط / مرتفع) لسهولة القراءة.</p>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon-wrap">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 8h10M7 12h10M7 16h6" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        </div>
+                        <h3>تفسير سبب النتيجة</h3>
+                        <p>لا يكتفي بإعطاء نتيجة، بل يوضح المؤشرات التي أثرت على التقييم.</p>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon-wrap">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v5l3 2" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="8" stroke="#38bdf8" stroke-width="1.6"/></svg>
+                        </div>
+                        <h3>سجل للفحوصات</h3>
+                        <p>يحفظ آخر الروابط التي تم فحصها داخل المتصفح للرجوع إليها بسهولة.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History + How it works -->
+            <div class="two-col">
+                <section class="card">
+                    <div class="card-head card-head-row">
+                        <div class="card-head-left">
+                            <span class="card-num">03</span>
+                            <div>
+                                <h2>سجل الفحص</h2>
+                                <p class="card-sub">آخر الروابط التي تم فحصها على هذا الجهاز</p>
+                            </div>
+                        </div>
+                        <button id="clearHistoryBtn" type="button" class="btn-ghost btn-ghost-small">مسح السجل</button>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>الرابط</th>
+                                    <th>النتيجة</th>
+                                    <th>الخطورة</th>
+                                    <th>الوقت</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyBody">
+                                <tr class="empty-row">
+                                    <td colspan="4">لا يوجد سجل بعد.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="card" id="how-it-works">
+                    <div class="card-head">
+                        <span class="card-num">04</span>
+                        <div>
+                            <h2>كيف يعمل SafeLink؟</h2>
+                            <p class="card-sub">آلية الفحص تتم عبر خطوات بسيطة وواضحة</p>
+                        </div>
+                    </div>
+
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-icon">1</div>
+                            <div>
+                                <h3>تفكيك الرابط</h3>
+                                <p>يتم استخراج البروتوكول واسم النطاق والمسار وباقي مكونات الرابط.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-icon">2</div>
+                            <div>
+                                <h3>فحص المؤشرات</h3>
+                                <p>يتم تطبيق مجموعة قواعد للكشف عن علامات شائعة في روابط التصيد والاحتيال.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-icon">3</div>
+                            <div>
+                                <h3>حساب الدرجة</h3>
+                                <p>تُجمع النقاط حسب المؤشرات المكتشفة ثم تُحوّل إلى مستوى خطورة واضح.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-icon">4</div>
+                            <div>
+                                <h3>عرض التقرير</h3>
+                                <p>يظهر التصنيف النهائي مع شرح الأسباب لتمكين المستخدم من اتخاذ القرار.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="score-guide">
+                        <div class="score-guide-item">
+                            <span class="guide-dot safe"></span>
+                            <span><strong>0 - 24:</strong> منخفض</span>
+                        </div>
+                        <div class="score-guide-item">
+                            <span class="guide-dot warn"></span>
+                            <span><strong>25 - 59:</strong> متوسط</span>
+                        </div>
+                        <div class="score-guide-item">
+                            <span class="guide-dot danger"></span>
+                            <span><strong>60 - 100:</strong> مرتفع</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Rules & Awareness -->
+            <div class="two-col">
+                <section class="card">
+                    <div class="card-head">
+                        <span class="card-num">05</span>
+                        <div>
+                            <h2>مؤشرات يتم الانتباه لها</h2>
+                            <p class="card-sub">أمثلة على العلامات التي قد تدل على رابط غير آمن</p>
+                        </div>
+                    </div>
+                    <ul class="rules-list">
+                        <li><span class="rule-tag tag-high">مرتفع</span><span>عدم استخدام HTTPS أو استخدام بروتوكول غير مناسب.</span></li>
+                        <li><span class="rule-tag tag-high">مرتفع</span><span>وجود كلمات مغرية أو حساسة مثل: free, login, verify, gift.</span></li>
+                        <li><span class="rule-tag tag-high">مرتفع</span><span>استخدام عنوان IP بدلاً من اسم نطاق معروف.</span></li>
+                        <li><span class="rule-tag tag-med">متوسط</span><span>رابط طويل جداً أو يحتوي على معاملات كثيرة.</span></li>
+                        <li><span class="rule-tag tag-med">متوسط</span><span>استخدام رمز @ أو شرطات وأرقام كثيرة في النطاق.</span></li>
+                        <li><span class="rule-tag tag-med">متوسط</span><span>نطاقات فرعية كثيرة قد تُستخدم لتقليد مواقع موثوقة.</span></li>
+                        <li><span class="rule-tag tag-low">تنبيه</span><span>استخدام خدمات اختصار الروابط التي تخفي الوجهة الحقيقية.</span></li>
+                        <li><span class="rule-tag tag-low">تنبيه</span><span>امتدادات نطاق غير شائعة تُستخدم بشكل متكرر في الروابط المضللة.</span></li>
+                    </ul>
+                </section>
+
+                <section class="card">
+                    <div class="card-head">
+                        <span class="card-num">06</span>
+                        <div>
+                            <h2>نصائح سريعة قبل فتح أي رابط</h2>
+                            <p class="card-sub">عادات بسيطة تقلل خطر الوقوع في التصيد</p>
+                        </div>
+                    </div>
+                    <div class="tips-grid">
+                        <div class="tip-card">
+                            <div class="tip-icon">&#128274;</div>
+                            <h3>تحقق من البروتوكول</h3>
+                            <p>تأكد من وجود HTTPS، لكن تذكر أن وجوده وحده لا يكفي للحكم على الأمان.</p>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-icon">&#128270;</div>
+                            <h3>افحص اسم النطاق</h3>
+                            <p>انتبه للروابط التي تقلد المواقع المعروفة بإضافة كلمات أو حروف إضافية.</p>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-icon">&#9888;</div>
+                            <h3>احذر الرسائل العاجلة</h3>
+                            <p>العروض أو التحذيرات التي تضغطك للتصرف بسرعة غالباً ما تكون أسلوب تصيد.</p>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-icon">&#128203;</div>
+                            <h3>لا تشارك بياناتك</h3>
+                            <p>لا تدخل كلمات المرور أو معلوماتك الشخصية في صفحة وصلت من رابط مجهول.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+        </main>
+
+        <footer class="main-footer">
+            <div class="footer-brand">
+                <span class="footer-logo">SafeLink</span>
+                <span class="footer-sep">|</span>
+                <span>فحص الروابط المشبوهة</span>
+            </div>
+            <p class="footer-note">واجهة عرض توضيحية لفكرة فحص الروابط وكشف مؤشرات التصيد.</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
